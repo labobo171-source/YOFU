@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>موزیک پلیر حرفه‌ای</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>پلیر صوتی RTL</h1>
+      <span id="statusText">آماده اسکن حافظه</span>
+    </div>
+    <div class="actions">
+      <button id="scanBtn" type="button">اسکن حافظه</button>
+      <label class="file-btn">
+        انتخاب فایل
+        <input id="fileInput" type="file" accept="audio/*" multiple hidden />
+      </label>
+      <button id="driveModeBtn" type="button">حالت رانندگی</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="player-card">
+      <div class="track-meta">
+        <strong id="trackTitle">هیچ ترکی انتخاب نشده</strong>
+        <span id="trackInfo">32-bit Float DSP • Anti-Clipping Active</span>
+      </div>
+
+      <canvas id="spectrumCanvas" width="900" height="160"></canvas>
+
+      <div class="transport">
+        <button id="prevBtn" type="button">قبلی</button>
+        <button id="playBtn" type="button">پخش</button>
+        <button id="nextBtn" type="button">بعدی</button>
+        <button id="favBtn" type="button">☆ علاقه‌مندی</button>
+      </div>
+
+      <div class="seek-row">
+        <span id="curTime">00:00</span>
+        <input id="seekBar" type="range" min="0" max="1000" value="0" />
+        <span id="durTime">00:00</span>
+      </div>
+    </section>
+
+    <section class="dsp-card">
+      <h2>اکولایزر ۱۰ باند و پردازش هوشمند</h2>
+      <div class="enhancers">
+        <label>تقویت کلی (Preamp): <span id="preampVal">0.0 dB</span>
+          <input id="preampSlider" type="range" min="-12" max="12" step="0.5" value="0" />
+        </label>
+        <label>بیس بوست نرم: <span id="bassVal">0 dB</span>
+          <input id="bassSlider" type="range" min="0" max="12" step="0.5" value="3" />
+        </label>
+        <label>شفافیت تربل: <span id="trebleVal">0 dB</span>
+          <input id="trebleSlider" type="range" min="0" max="10" step="0.5" value="2" />
+        </label>
+        <label class="toggle">
+          <input id="limiterToggle" type="checkbox" checked />
+          لیمتر ضد کلیپینگ (0 dB)
+        </label>
+        <label class="toggle">
+          <input id="autoHeadroomToggle" type="checkbox" checked />
+          پری‌امپ منفی خودکار
+        </label>
+      </div>
+
+      <div id="eqBands" class="eq-grid"></div>
+      <div class="eq-presets">
+        <button type="button" data-preset="flat">تخت</button>
+        <button type="button" data-preset="vocal">وکال شفاف</button>
+        <button type="button" data-preset="bass">بیس نرم</button>
+        <button type="button" data-preset="rock">راک/پاپ</button>
+      </div>
+    </section>
+
+    <section class="library-card">
+      <div class="lib-header">
+        <h2>کتابخانه (مرتب‌سازی بر اساس تاریخ افزودن)</h2>
+        <button id="onlyFavsBtn" type="button">فقط علاقه‌مندی‌ها</button>
+      </div>
+      <ul id="playlist" class="playlist"></ul>
+    </section>
+  </main>
+
+  <audio id="audioEl" crossorigin="anonymous" playsinline></audio>
+  <script src="app.js"></script>
+</body>
+</html>
