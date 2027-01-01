@@ -133,16 +133,27 @@ function renderPlaylist() {
 }
 
 async function loadTrack(idx, autoplay) {
-  if (idx < 0 || idx >= tracks.length) return;
-  initAudioGraph();
-  if (ctx.state === "suspended") await ctx.resume();
-  currentIndex = idx;
-  const t = tracks[idx];
-  audioEl.src = t.url;
-  document.getElementById("trackTitle").textContent = t.title;
-  document.getElementById("favBtn").textContent = favorites.has(t.id) ? "★ علاقه‌مندی" : "☆ علاقه‌مندی";
-  renderPlaylist();
-  if (autoplay) await audioEl.play();
+  if (idx < 0 || idx >= tracks.length) return false;
+  try {
+    initAudioGraph();
+    currentIndex = idx;
+    const t = tracks[idx];
+    audioEl.pause();
+    audioEl.src = t.url;
+    audioEl.load();
+    document.getElementById("trackTitle").textContent = t.title;
+    document.getElementById("favBtn").textContent = favorites.has(t.id) ? "★ علاقه‌مندی" : "☆ علاقه‌مندی";
+    renderPlaylist();
+    if (autoplay) {
+      if (ctx.state === "suspended") await ctx.resume();
+      await audioEl.play();
+    }
+    return true;
+  } catch (err) {
+    statusText.textContent = "خطا در بارگذاری یا پخش آهنگ: " + (err.message || err.name || "خطای ناشناخته");
+    console.error("loadTrack failed", err);
+    return false;
+  }
 }
 
 function drawSpectrum() {
@@ -172,15 +183,47 @@ function fmtTime(sec) {
 }
 
 document.getElementById("playBtn").addEventListener("click", async () => {
-  initAudioGraph();
-  if (ctx.state === "suspended") await ctx.resume();
-  if (audioEl.paused) {
-    await audioEl.play();
-    document.getElementById("playBtn").textContent = "توقف";
-  } else {
-    audioEl.pause();
-    document.getElementById("playBtn").textContent = "پخش";
+  const btn = document.getElementById("playBtn");
+  try {
+    if (!tracks.length) {
+      statusText.textContent = "ابتدا آهنگ‌ها را اسکن یا انتخاب کنید";
+      return;
+    }
+    initAudioGraph();
+    if (ctx.state === "suspended") await ctx.resume();
+
+    // If no track has been selected yet, load the first library item on Play.
+    if (currentIndex < 0 || !audioEl.src) {
+      const loaded = await loadTrack(0, false);
+      if (!loaded) return;
+    }
+
+    if (audioEl.paused) {
+      await audioEl.play();
+      btn.textContent = "توقف";
+      statusText.textContent = "در حال پخش";
+    } else {
+      audioEl.pause();
+      btn.textContent = "پخش";
+      statusText.textContent = "پخش متوقف شد";
+    }
+  } catch (err) {
+    btn.textContent = "پخش";
+    statusText.textContent = "پخش انجام نشد: " + (err.message || err.name || "فایل قابل پخش نیست");
+    console.error("play button failed", err);
   }
+});
+
+audioEl.addEventListener("playing", () => {
+  document.getElementById("playBtn").textContent = "توقف";
+  statusText.textContent = "در حال پخش";
+});
+audioEl.addEventListener("pause", () => {
+  document.getElementById("playBtn").textContent = "پخش";
+});
+audioEl.addEventListener("error", () => {
+  const err = audioEl.error;
+  statusText.textContent = "خطای فایل صوتی" + (err ? " (کد " + err.code + ")" : "");
 });
 
 document.getElementById("prevBtn").addEventListener("click", () => loadTrack((currentIndex - 1 + tracks.length) % tracks.length, true));
